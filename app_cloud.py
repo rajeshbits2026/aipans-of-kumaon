@@ -137,8 +137,34 @@ def route_link(url):
         return None
     return f"/?page={quote(page)}" + (f"#{parsed.fragment}" if parsed.fragment else "")
 
+def github_static_asset(path):
+    """Return a stable public URL for a committed static website asset."""
+    value = (path or "").strip().replace("\\", "/")
+    while value.startswith("../"):
+        value = value[3:]
+    value = value.lstrip("./")
+    if not value or value.startswith(("http://", "https://", "data:", "blob:", "#")):
+        return path
+    if not value.startswith(("images/", "css/", "js/", "categories/")):
+        return path
+    return "https://raw.githubusercontent.com/rajeshbits2026/aipans-of-kumaon/main/static/" + value
+
 def prepare_html(page):
     html = PAGE_FILES[page].read_text(encoding="utf-8")
+
+    # Fixed artwork is committed to GitHub. Load it from the verified raw
+    # content host rather than relying on Community Cloud's static-file proxy.
+    def fix_static_image_attr(match):
+        original = match.group("url")
+        updated = github_static_asset(original)
+        return match.group("prefix") + match.group("quote") + updated + match.group("quote")
+
+    html = re.sub(
+        r'(?P<prefix>\b(?:src|poster)\s*=\s*)(?P<quote>["\'])(?P<url>[^"\']+)(?P=quote)',
+        fix_static_image_attr,
+        html,
+        flags=re.IGNORECASE,
+    )
     html = html.replace("â‚¹", "₹").replace("AIPAN Â·", "AIPAN ·").replace("â€¢", "•")
     anchor_re = re.compile(r"<a\b([^>]*?)\bhref\s*=\s*([\"'])(.*?)\2([^>]*)>", re.I | re.S)
     def fix_anchor(m):
@@ -162,8 +188,14 @@ def prepare_html(page):
     css_file = STATIC / "css" / "style.css"
     if css_file.is_file():
         css = css_file.read_text(encoding="utf-8")
-        css = css.replace("url('../images/kumaon-hero.png')", "url('/app/static/images/kumaon-hero.png')")
-        css = css.replace("url('images/kumaon-hero.png')", "url('/app/static/images/kumaon-hero.png')")
+        css = css.replace(
+            "url('../images/kumaon-hero.png')",
+            "url('https://raw.githubusercontent.com/rajeshbits2026/aipans-of-kumaon/main/static/images/kumaon-hero.png')",
+        )
+        css = css.replace(
+            "url('images/kumaon-hero.png')",
+            "url('https://raw.githubusercontent.com/rajeshbits2026/aipans-of-kumaon/main/static/images/kumaon-hero.png')",
+        )
         html = re.sub(
             r'<link\b(?=[^>]*rel=["\']stylesheet["\'])(?=[^>]*href=["\'][^"\']*style\.css["\'])[^>]*>',
             lambda _m: "<style>" + css + "</style>", html, flags=re.I
@@ -183,6 +215,10 @@ def prepare_html(page):
             if f.is_file():
                 source = f.read_text(encoding="utf-8")
                 source = source.replace('href="../contact.html"', 'href="/?page=contact" target="_top"')
+                source = source.replace(
+                    'src="../images/artwork/${p.image}"',
+                    'src="https://raw.githubusercontent.com/rajeshbits2026/aipans-of-kumaon/main/static/images/artwork/${p.image}"',
+                )
                 return "<script>" + source + "</script>"
         return ""
     html = script_re.sub(inline_script, html)
