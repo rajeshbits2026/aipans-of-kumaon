@@ -90,7 +90,7 @@ const catalogue = {
       "name": "Framed Aipan Pair",
       "description": "Two framed compositions featuring traditional geometric Aipan patterns.",
       "image": "wall-paintings-pair.webp",
-      "price": 1500
+      "price": 2000
     },
     {
       "name": "Traditional Framed Aipan",
