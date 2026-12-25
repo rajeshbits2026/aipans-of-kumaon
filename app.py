@@ -440,7 +440,7 @@ def _prepare_customer_html(page_key: str) -> str:
         // If top-window access is restricted, ordinary link navigation remains
         // available as a fallback.
     }
-
+    
     document.addEventListener("click", function (event) {
         const anchor = event.target && event.target.closest
             ? event.target.closest("a[href]")
@@ -448,6 +448,20 @@ def _prepare_customer_html(page_key: str) -> str:
         if (!anchor) return;
 
         const rawHref = anchor.getAttribute("href") || "";
+
+        // Handle in-page links such as #story and #collections.
+        if (rawHref.startsWith("#")) {
+            const target = document.getElementById(rawHref.substring(1));
+            if (target) {
+                event.preventDefault();
+                target.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+            return;
+        }
+
         if (!rawHref.startsWith("/?page=")) return;
 
         event.preventDefault();

@@ -10,4 +10,21 @@
 <a class="category-card" href="categories/mdf-coasters.html"><img src="images/artwork/mdf-coaster-set-02.webp" alt="MDF coaster set"><div class="card-copy"><h3>MDF Coasters</h3><p>Decorative MDF coaster sets with Aipan-inspired motifs.</p><div class="price">₹800 / set of 4</div><span class="button">Explore collection</span></div></a>
 <a class="category-card" href="categories/other-exclusivities.html"><img src="images/artwork/mandala-art.webp" alt="Distinctive Mandala artwork"><div class="card-copy"><h3>Other Exclusivities</h3><p>Distinctive creations beyond Aipan, including Mandala artwork.</p><div class="price">Mandala ₹1,200</div><span class="button">Explore collection</span></div></a>
 </div></section>
-<footer class="site-footer"><div class="footer-art">❀</div><div><h3>AIPAN · THE ART OF KUMAON</h3><p>Rooted in heritage. Reimagined through contemporary creativity.</p><p>Handcrafted with devotion • Inspired by Kumaon's timeless traditions</p></div><div class="footer-art">❀</div></footer><script src="js/site-config.js"></script><script src="js/app.js"></script></body></html>
+<footer class="site-footer"><div class="footer-art">❀</div><div><h3>AIPAN · THE ART OF KUMAON</h3><p>Rooted in heritage. Reimagined through contemporary creativity.</p><p>Handcrafted with devotion • Inspired by Kumaon's timeless traditions</p></div><div class="footer-art">❀</div></footer><script src="js/site-config.js"></script><script src="js/app.js"></script>  
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll('a[href="#collections"]').forEach(function (link) {
+        link.addEventListener("click", function (event) {
+            const section = document.getElementById("collections");
+            if (section) {
+                event.preventDefault();
+                section.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+        });
+    });
+});
+</script>
+</body></html>
